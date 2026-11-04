@@ -74,6 +74,8 @@ fun SettingsScreen(
     onOverlayPermission: () -> Unit,
     onDefaultLauncher: () -> Unit,
     onAssistantSettings: () -> Unit,
+    onBackground: (com.carlauncherthatsucks.data.LauncherBackground) -> Unit,
+    onPickBackgroundImage: () -> Unit,
     onAppInfo: () -> Unit,
     onClose: () -> Unit,
 ) {
@@ -147,6 +149,13 @@ fun SettingsScreen(
                 Text("Cancella cronologia ricerche")
             }
         }
+
+        SectionTitle("Sfondo")
+        BackgroundSettings(
+            background = settings.background,
+            onBackground = onBackground,
+            onPickImage = onPickBackgroundImage,
+        )
 
         SectionTitle("Schermo")
         Row(

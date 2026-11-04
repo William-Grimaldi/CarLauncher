@@ -84,6 +84,9 @@ La gerarchia si fa con peso + colore (`Numeral`/`Label`/`Note`/`Off`), non solo 
 - **PillTabs** — pillola 56dp `Panel` raggio 28, padding 4; scheda attiva `Track`, nessun bordo.
 - **WarningLampRow / StatusRow** — `Lamp()` ambra 8–10dp + titolo; dettaglio in `WarningLamp` se manca, in `Label` se ok (icona check in `Label`, non accento).
 - **SpeedLimitSign** — cerchio 56dp, corona `SignRing` 11%, disco `SignFace`, numero Signage `SignInk`; nell'angolo in alto a destra del quadrante, solo se il limite è noto. Oltre limite + 3 km/h il numero della velocità passa a `WarningLamp`.
+- **Sfondo personalizzato** — `LauncherBackdrop`: colore pieno (il tema chiaro/scuro segue la sua luminanza, così testo e pannelli restano leggibili) o immagine `Crop` con velo `Asphalt` 55%. Pannelli e righe restano opachi sopra.
+- **Icona assistente** — solo la sagoma (livello monocromatico o primo piano dell'icona adattiva) tinta con `LocalContentColor`, 28dp; mai l'icona a colori dell'app.
+- **Swatch** — cerchio 52dp, campione con margine 5 e bordo `Note` 40%; selezionato = anello 2dp `Numeral` + spunta.
 - **ReplyChips** — risposte suggerite sotto il testo della notifica: `Surface` `PanelRaised` raggio 8 (riga 20 − padding 12), altezza ≥48, `labelLarge`, riga scorrevole orizzontale, al massimo 3.
 - **SectionTitle** — `labelSmall` maiuscolo `Label`, padding top 16.
 

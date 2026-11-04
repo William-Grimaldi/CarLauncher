@@ -12,11 +12,13 @@ Launcher Android per l'auto, **solo verticale**, tema scuro e pulsanti grandi. N
 | **Meteo** | Icona + temperatura da [Open-Meteo](https://open-meteo.com) (gratuito, senza chiave). Usa GPS, rete, "fused" e posizione passiva; se non c'è nessuna posizione usa la **città di riserva** impostata nelle impostazioni. Tocca per aggiornare. |
 | **Navigazione (CoMaps)** | Pulsante nel footer: se CoMaps sta navigando apre la **modalità guida** — CoMaps a schermo intero (mappa, percorso, indicazioni) con sopra un pannello trascinabile con velocità e controlli musicali e un tasto per tornare alla home. Altrimenti apre la ricerca della destinazione (e poi la modalità guida). Richiede il permesso "mostra sopra altre app". |
 | **Telefono** | Integrato nel launcher: griglia di contatti preferiti con foto (scelti dalla rubrica) e tastierino. Un tocco = chiamata. |
-| **Assistente** | Pulsante nel footer. Se **Claude** è installato mostra la sua icona e apre l'assistente di Claude (il suo overlay `AppOnlyAssistantOverlay`, anche se non è l'assistente predefinito; in alternativa la scorciatoia "modalità vocale" o l'app). Altrimenti mostra il microfono 🎤 e apre l'assistente digitale del telefono (Gemini, Google Assistant, Bixby, …), lo stesso del tasto di accensione tenuto premuto. |
+| **Assistente** | Pulsante nel footer. Se **Claude** è installato mostra la forma della sua icona (solo la sagoma, chiara su fondo scuro e scura su fondo chiaro) e apre l'assistente di Claude (overlay `AppOnlyAssistantOverlay`; in alternativa la scorciatoia "modalità vocale" o l'app). Altrimenti mostra il microfono 🎤 e apre l'assistente digitale del telefono, lo stesso del tasto di accensione tenuto premuto. |
+| **Video** | Pulsante 📹 nel footer: apre la fotocamera del telefono già in modalità video; il video va in galleria. |
+| **Sfondo** | Impostazioni → Sfondo: quello del tema, un colore (campioni o codice `#RRGGBB`; con un colore chiaro il launcher passa da solo al tema chiaro) oppure un'immagine dalla galleria, copiata nell'app e velata per tenere leggibili i numeri. |
 | **Musica** | Copertina, titolo, artista, avanzamento e controlli ⏮ ⏯ ⏭ della sessione multimediale attiva (Spotify, VLC, YouTube Music, radio, …). |
 | **Notifiche** | Ultime notifiche (escluse quelle silenziose) con app, ora, titolo e testo; tocca per aprirle, ✕ per eliminarle, “Cancella tutte”. Sotto i messaggi, le **risposte suggerite** dal telefono (risposte intelligenti di Android) o dall'app: un tocco e la risposta parte. |
 | **Stile** | "Quadro strumenti di notte" su base Material You: la velocità domina in un quadrante ad arco, superfici grafite tonali, una sola retroilluminazione (il colore dinamico dello sfondo), spie ambra per gli avvisi, numeri in Barlow Semi Condensed (font ispirato alla segnaletica stradale, licenza OFL). Tema chiaro/scuro di sistema. |
-| **Footer** | App · Navigazione · Telefono · fino a 3 app fissate (tieni premuta un'app nel drawer) · Assistente del telefono. Le impostazioni sono nel drawer delle app (⚙). |
+| **Footer** | App · Navigazione · Telefono · fino a 3 app fissate (tieni premuta un'app nel drawer) · Video · Assistente. Le impostazioni sono nel drawer delle app (⚙). |
 
 L'orientamento è bloccato in verticale (`screenOrientation="portrait"` + richiesta a runtime).
 
@@ -62,7 +64,9 @@ app/src/main/java/com/carlauncherthatsucks/
 │   ├── WeatherRepository.kt   # Open-Meteo
 │   ├── SpeedLimit.kt          # limite di velocità da OpenStreetMap (Overpass)
 │   ├── QuickReplies.kt        # risposte suggerite alle notifiche
-│   ├── DeviceAssistant.kt     # assistente del telefono
+│   ├── DeviceAssistant.kt     # Claude / assistente del telefono
+│   ├── VideoCamera.kt         # registrazione video
+│   ├── BackgroundImage.kt     # immagine di sfondo
 │   ├── CoMaps.kt              # intent verso CoMaps
 │   ├── AppsRepository.kt
 │   └── Prefs.kt

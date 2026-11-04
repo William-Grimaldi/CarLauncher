@@ -24,6 +24,20 @@ object Fixtures {
         return b
     }
 
+    /** Forma trasparente con un disegno opaco (come il livello di un'icona adattiva). */
+    fun iconShape(): Bitmap {
+        val b = Bitmap.createBitmap(144, 144, Bitmap.Config.ARGB_8888)
+        val p = Paint().apply { color = 0xFFFF8800.toInt(); isAntiAlias = true }
+        val c = Canvas(b)
+        for (i in 0 until 6) {
+            c.save()
+            c.rotate(i * 30f, 72f, 72f)
+            c.drawRoundRect(64f, 8f, 80f, 136f, 8f, 8f, p)
+            c.restore()
+        }
+        return b
+    }
+
     val speed = SpeedState(kmh = 87, hasGpsFix = true, accuracyMeters = 4f)
     val weather = Weather(18.4, 2, true, NOW, 45.46, 9.19)
 

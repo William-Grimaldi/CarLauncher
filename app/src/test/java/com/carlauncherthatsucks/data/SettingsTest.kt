@@ -53,4 +53,22 @@ class SettingsTest {
         // ma si può ancora togliere un'app
         assertEquals(Prefs.MAX_DOCK - 1, full.withDockToggled("p1/A").dockApps.size)
     }
+
+    @Test
+    fun `colore esadecimale`() {
+        assertEquals(0xFF1C1F22.toInt(), parseHexColor("#1C1F22"))
+        assertEquals(0xFF1C1F22.toInt(), parseHexColor(" 1c1f22 "))
+        assertEquals(0xFF112233.toInt(), parseHexColor("#80112233"))
+        assertEquals(null, parseHexColor("#12345"))
+        assertEquals(null, parseHexColor("verde"))
+        assertEquals("#1C1F22", formatHexColor(0xFF1C1F22.toInt()))
+    }
+
+    @Test
+    fun `tema scuro o chiaro secondo lo sfondo`() {
+        assertEquals(true, com.carlauncherthatsucks.ui.darkThemeFor(LauncherBackground.Solid(0xFF0E1A2B.toInt()), false))
+        assertEquals(false, com.carlauncherthatsucks.ui.darkThemeFor(LauncherBackground.Solid(0xFFE8E0D2.toInt()), true))
+        assertEquals(true, com.carlauncherthatsucks.ui.darkThemeFor(LauncherBackground.Theme, true))
+        assertEquals(false, com.carlauncherthatsucks.ui.darkThemeFor(LauncherBackground.Picture(1), false))
+    }
 }

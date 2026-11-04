@@ -18,6 +18,9 @@ import androidx.compose.runtime.Composable
 import app.cash.paparazzi.DeviceConfig
 import app.cash.paparazzi.Paparazzi
 import com.carlauncherthatsucks.data.GpsStatus
+import com.carlauncherthatsucks.data.LauncherBackground
+import com.carlauncherthatsucks.ui.LauncherBackdrop
+import com.carlauncherthatsucks.ui.darkThemeFor
 import com.carlauncherthatsucks.data.WeatherStatus
 import com.carlauncherthatsucks.drive.DrivePanel
 import com.carlauncherthatsucks.ui.CarTheme
@@ -49,6 +52,7 @@ class Shots {
         navigating: Boolean = false,
         permissions: Boolean = true,
         gps: GpsStatus = if (permissions) GpsStatus.FIX else GpsStatus.NO_PERMISSION,
+        assistantIcon: android.graphics.Bitmap? = null,
     ) = HomeScreen(
         speed = Fixtures.speed,
         speedLimit = 70,
@@ -66,7 +70,7 @@ class Shots {
         onOpenNavigation = {}, onPlayPause = {}, onNext = {}, onPrevious = {}, onOpenPlayer = {},
         onOpenNotification = {}, onDismissNotification = {}, onDismissAll = {},
         onReplyNotification = { _, _ -> },
-        onApps = {}, onNavigationButton = {}, onPhone = {}, assistantIcon = null, onAssistant = {}, onLaunchApp = {},
+        onApps = {}, onNavigationButton = {}, onPhone = {}, assistantIcon = assistantIcon, onAssistant = {}, onVideo = {}, onLaunchApp = {},
     )
 
     @Test fun home_dark() = paparazzi.snapshot { Themed { Home() } }
@@ -74,6 +78,14 @@ class Shots {
     @Test fun home_light() = paparazzi.snapshot { Themed(dark = false) { Home() } }
 
     @Test fun home_navigating() = paparazzi.snapshot { Themed { Home(navigating = true) } }
+
+    /** Sfondo color sabbia: il tema diventa chiaro da solo; icona di un assistente come sola forma. */
+    @Test fun home_custom_color() = paparazzi.snapshot {
+        val bg = LauncherBackground.Solid(0xFFE8E0D2.toInt())
+        CarTheme(dark = darkThemeFor(bg, systemDark = true), dynamicColor = false) {
+            LauncherBackdrop(bg) { Home(assistantIcon = Fixtures.iconShape()) }
+        }
+    }
 
     @Test fun home_gps_approximate() = paparazzi.snapshot { Themed { Home(gps = GpsStatus.APPROXIMATE_ONLY) } }
 
@@ -104,7 +116,8 @@ class Shots {
                 contactsPermission = false, callPermission = false,
                 onRequestLocation = {}, onRequestPhone = {}, onSetWeatherCity = { true },
                 onNotificationAccess = {}, overlayPermission = false, onOverlayPermission = {},
-                onDefaultLauncher = {}, onAssistantSettings = {}, onAppInfo = {}, onClose = {},
+                onDefaultLauncher = {}, onAssistantSettings = {},
+                onBackground = {}, onPickBackgroundImage = {}, onAppInfo = {}, onClose = {},
             )
         }
     }

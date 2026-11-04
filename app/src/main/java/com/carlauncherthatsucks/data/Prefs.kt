@@ -24,6 +24,14 @@ data class WeatherPlace(
     val longitude: Double,
 )
 
+/** Sfondo del launcher: quello del tema, un colore a scelta o un'immagine. */
+sealed interface LauncherBackground {
+    data object Theme : LauncherBackground
+    data class Solid(val argb: Int) : LauncherBackground
+    /** [version] cambia a ogni nuova immagine, così la UI la ricarica. */
+    data class Picture(val version: Long) : LauncherBackground
+}
+
 data class Settings(
     val keepScreenOn: Boolean = true,
     /** App fissate nella barra in basso (id = package/activity). */
@@ -32,6 +40,7 @@ data class Settings(
     val recentDestinations: List<String> = emptyList(),
     val favoriteContacts: List<FavoriteContact> = emptyList(),
     val weatherPlace: WeatherPlace? = null,
+    val background: LauncherBackground = LauncherBackground.Theme,
 )
 
 class Prefs(context: Context) {
@@ -51,6 +60,11 @@ class Prefs(context: Context) {
             .filter { it.isNotBlank() },
         favoriteContacts = decodeFavorites(sp.getString(KEY_FAVORITES, null)),
         weatherPlace = decodeWeatherPlace(sp.getString(KEY_WEATHER_PLACE, null)),
+        background = when (sp.getString(KEY_BG_KIND, null)) {
+            BG_COLOR -> LauncherBackground.Solid(sp.getInt(KEY_BG_COLOR, 0xFF000000.toInt()))
+            BG_IMAGE -> LauncherBackground.Picture(sp.getLong(KEY_BG_VERSION, 0L))
+            else -> LauncherBackground.Theme
+        },
     )
 
     private fun write(s: Settings) {
@@ -60,6 +74,13 @@ class Prefs(context: Context) {
             .putString(KEY_RECENTS, s.recentDestinations.joinToString(SEP))
             .putString(KEY_FAVORITES, encodeFavorites(s.favoriteContacts))
             .putString(KEY_WEATHER_PLACE, s.weatherPlace?.let { encodeWeatherPlace(it) })
+            .apply {
+                when (val bg = s.background) {
+                    LauncherBackground.Theme -> putString(KEY_BG_KIND, null)
+                    is LauncherBackground.Solid -> putString(KEY_BG_KIND, BG_COLOR).putInt(KEY_BG_COLOR, bg.argb)
+                    is LauncherBackground.Picture -> putString(KEY_BG_KIND, BG_IMAGE).putLong(KEY_BG_VERSION, bg.version)
+                }
+            }
             .apply()
         _settings.value = s
     }
@@ -93,6 +114,11 @@ class Prefs(context: Context) {
         private const val KEY_RECENTS = "recents"
         private const val KEY_FAVORITES = "favorite_contacts"
         private const val KEY_WEATHER_PLACE = "weather_place"
+        private const val KEY_BG_KIND = "background"
+        private const val KEY_BG_COLOR = "background_color"
+        private const val KEY_BG_VERSION = "background_version"
+        private const val BG_COLOR = "color"
+        private const val BG_IMAGE = "image"
         private const val OLD_KEY_ASSISTANT = "assistant"
         private const val OLD_KEY_API_URL = "api_base_url"
         private const val OLD_KEY_API_MODEL = "api_model"
@@ -168,3 +194,13 @@ fun decodeWeatherPlace(json: String?): WeatherPlace? {
         null
     }
 }
+
+/** "#RRGGBB", "RRGGBB" o "#AARRGGBB" → colore ARGB opaco; null se non valido. */
+fun parseHexColor(text: String): Int? {
+    val hex = text.trim().removePrefix("#")
+    if (hex.length != 6 && hex.length != 8) return null
+    val v = hex.toLongOrNull(16) ?: return null
+    return (0xFF000000L or (v and 0xFFFFFFL)).toInt()
+}
+
+fun formatHexColor(argb: Int): String = String.format("#%06X", argb and 0xFFFFFF)

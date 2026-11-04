@@ -21,6 +21,10 @@ import androidx.lifecycle.repeatOnLifecycle
 import com.carlauncherthatsucks.drive.DriveOverlayService
 import com.carlauncherthatsucks.ui.CarLauncherApp
 import com.carlauncherthatsucks.ui.CarTheme
+import com.carlauncherthatsucks.ui.darkThemeFor
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.runtime.getValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
@@ -69,7 +73,8 @@ class MainActivity : ComponentActivity() {
         }
 
         setContent {
-            CarTheme {
+            val settings by vm.prefs.settings.collectAsStateWithLifecycle()
+            CarTheme(dark = darkThemeFor(settings.background, isSystemInDarkTheme())) {
                 CarLauncherApp(
                     vm = vm,
                     homePresses = homePresses.intValue,

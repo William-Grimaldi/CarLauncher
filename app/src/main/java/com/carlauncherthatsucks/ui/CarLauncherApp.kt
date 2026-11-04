@@ -39,6 +39,10 @@ import com.carlauncherthatsucks.data.NotificationStore
 import com.carlauncherthatsucks.data.Prefs
 import com.carlauncherthatsucks.data.DeviceAssistant
 import com.carlauncherthatsucks.data.GpsStatus
+import com.carlauncherthatsucks.data.VideoCamera
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.launch
 import com.carlauncherthatsucks.data.sendFromForeground
 import com.carlauncherthatsucks.drive.DriveOverlayService
 
@@ -112,7 +116,19 @@ fun CarLauncherApp(
     val dockApps = settings.dockApps.mapNotNull { id -> apps.firstOrNull { it.id == id } }
         .take(Prefs.MAX_DOCK)
 
-    Surface(color = Dash.Asphalt, contentColor = Dash.Numeral) {
+    val scope = rememberCoroutineScope()
+    val pickBackground = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
+        if (uri != null) {
+            scope.launch {
+                if (!vm.setBackgroundImage(uri)) {
+                    Toast.makeText(context, "Impossibile usare questa immagine", Toast.LENGTH_SHORT).show()
+                }
+            }
+        }
+    }
+    val assistantIcon by vm.assistantIcon.collectAsStateWithLifecycle()
+
+    LauncherBackdrop(settings.background) {
     Box(
         Modifier
             .fillMaxSize()
@@ -169,8 +185,9 @@ fun CarLauncherApp(
             },
             onPhone = { overlay = Overlay.PHONE },
             // L'elenco app si ricarica a ogni ritorno al launcher: l'icona segue installazioni/rimozioni.
-            assistantIcon = apps.firstOrNull { it.packageName == DeviceAssistant.CLAUDE_PACKAGE }?.icon,
+            assistantIcon = assistantIcon,
             onAssistant = { DeviceAssistant.launch(context) },
+            onVideo = { VideoCamera.open(context) },
             onLaunchApp = { AppsRepository.launch(context, it) },
         )
 
@@ -205,6 +222,10 @@ fun CarLauncherApp(
                 onNotificationAccess = { openNotificationAccess(context) },
                 onDefaultLauncher = { openHomeSettings(context) },
                 onAssistantSettings = { openAssistantSettings(context) },
+                onBackground = vm::setBackground,
+                onPickBackgroundImage = {
+                    pickBackground.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+                },
                 onAppInfo = { openAppInfo(context) },
                 onClose = { overlay = Overlay.NONE },
             )

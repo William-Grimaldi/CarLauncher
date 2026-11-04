@@ -2,6 +2,7 @@ package com.carlauncherthatsucks
 
 import android.app.Application
 import android.location.Location
+import android.net.Uri
 import android.location.LocationManager
 import android.os.SystemClock
 import androidx.core.app.NotificationManagerCompat
@@ -9,7 +10,10 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.carlauncherthatsucks.data.AppInfo
 import com.carlauncherthatsucks.data.AppsRepository
+import com.carlauncherthatsucks.data.BackgroundImage
 import com.carlauncherthatsucks.data.Contacts
+import com.carlauncherthatsucks.data.DeviceAssistant
+import com.carlauncherthatsucks.data.LauncherBackground
 import com.carlauncherthatsucks.data.GeoPoint
 import com.carlauncherthatsucks.data.SpeedLimitTracker
 import com.carlauncherthatsucks.data.LocationRepository
@@ -43,6 +47,10 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
 
     private val _apps = MutableStateFlow<List<AppInfo>>(emptyList())
     val apps: StateFlow<List<AppInfo>> = _apps.asStateFlow()
+
+    /** Forma dell'icona di Claude per il footer, se installato. */
+    private val _assistantIcon = MutableStateFlow<android.graphics.Bitmap?>(null)
+    val assistantIcon: StateFlow<android.graphics.Bitmap?> = _assistantIcon.asStateFlow()
 
     private val _contacts = MutableStateFlow<List<PhoneContact>>(emptyList())
     val contacts: StateFlow<List<PhoneContact>> = _contacts.asStateFlow()
@@ -129,8 +137,26 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
 
     fun loadApps() {
         viewModelScope.launch {
-            _apps.value = AppsRepository.load(getApplication<Application>())
+            val ctx = getApplication<Application>()
+            _apps.value = AppsRepository.load(ctx)
+            _assistantIcon.value = if (DeviceAssistant.isInstalled(ctx, DeviceAssistant.CLAUDE_PACKAGE)) {
+                AppsRepository.iconShape(ctx, DeviceAssistant.CLAUDE_PACKAGE)
+            } else {
+                null
+            }
         }
+    }
+
+    /** Sfondo: tema, colore o immagine (importata nei file dell'app). */
+    fun setBackground(bg: LauncherBackground) {
+        if (bg !is LauncherBackground.Picture) BackgroundImage.delete(getApplication())
+        prefs.update { it.copy(background = bg) }
+    }
+
+    suspend fun setBackgroundImage(uri: Uri): Boolean {
+        val ok = BackgroundImage.import(getApplication(), uri)
+        if (ok) prefs.update { it.copy(background = LauncherBackground.Picture(System.currentTimeMillis())) }
+        return ok
     }
 
     fun loadContacts() {

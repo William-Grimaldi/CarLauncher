@@ -54,6 +54,7 @@ fun HomeScreen(
     onPhone: () -> Unit,
     assistantIcon: android.graphics.Bitmap?,
     onAssistant: () -> Unit,
+    onVideo: () -> Unit,
     onLaunchApp: (AppInfo) -> Unit,
 ) {
     Column(
@@ -146,6 +147,7 @@ fun HomeScreen(
             onPhone = onPhone,
             assistantIcon = assistantIcon,
             onAssistant = onAssistant,
+            onVideo = onVideo,
             onLaunch = onLaunchApp,
         )
     }

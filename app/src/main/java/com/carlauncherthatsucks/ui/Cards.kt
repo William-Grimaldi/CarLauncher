@@ -29,6 +29,9 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Apps
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Mic
+import androidx.compose.material.icons.filled.Videocam
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.material.icons.filled.MusicNote
 import androidx.compose.material.icons.filled.Navigation
 import androidx.compose.material.icons.filled.Pause
@@ -499,9 +502,10 @@ fun Dock(
     onApps: () -> Unit,
     onNavigation: () -> Unit,
     onPhone: () -> Unit,
-    /** Icona dell'assistente (Claude, se installato); null = microfono. */
+    /** Forma dell'icona dell'assistente (Claude, se installato); null = microfono. */
     assistantIcon: android.graphics.Bitmap?,
     onAssistant: () -> Unit,
+    onVideo: () -> Unit,
     onLaunch: (AppInfo) -> Unit,
 ) {
     // Pillola 36 con padding 8 → pulsanti con raggio 28 (concentrici).
@@ -533,9 +537,16 @@ fun Dock(
                     }
                 }
             }
+            DockButton(onVideo) { Icon(Icons.Filled.Videocam, "Registra video", modifier = Modifier.size(26.dp)) }
             DockButton(onAssistant) {
                 if (assistantIcon != null) {
-                    Image(assistantIcon.asImageBitmap(), "Claude", modifier = Modifier.size(36.dp))
+                    // Solo la forma, nel colore delle altre icone: chiara su fondo scuro, scura su fondo chiaro.
+                    Image(
+                        assistantIcon.asImageBitmap(),
+                        "Claude",
+                        modifier = Modifier.size(28.dp),
+                        colorFilter = ColorFilter.tint(LocalContentColor.current),
+                    )
                 } else {
                     Icon(Icons.Filled.Mic, "Assistente del telefono", modifier = Modifier.size(26.dp))
                 }
