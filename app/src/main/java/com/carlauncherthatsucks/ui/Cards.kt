@@ -30,6 +30,7 @@ import androidx.compose.material.icons.filled.Apps
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material.icons.filled.Videocam
+import androidx.compose.material.icons.filled.FiberManualRecord
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.material.icons.filled.MusicNote
@@ -506,6 +507,8 @@ fun Dock(
     assistantIcon: android.graphics.Bitmap?,
     onAssistant: () -> Unit,
     onVideo: () -> Unit,
+    /** Dashcam in registrazione: il pulsante video diventa "ferma". */
+    recording: Boolean,
     onLaunch: (AppInfo) -> Unit,
 ) {
     // Pillola 36 con padding 8 → pulsanti con raggio 28 (concentrici).
@@ -537,7 +540,13 @@ fun Dock(
                     }
                 }
             }
-            DockButton(onVideo) { Icon(Icons.Filled.Videocam, "Registra video", modifier = Modifier.size(26.dp)) }
+            DockButton(onVideo) {
+                if (recording) {
+                    Icon(Icons.Filled.FiberManualRecord, "Ferma dashcam", tint = Dash.Rec, modifier = Modifier.size(26.dp))
+                } else {
+                    Icon(Icons.Filled.Videocam, "Avvia dashcam", modifier = Modifier.size(26.dp))
+                }
+            }
             DockButton(onAssistant) {
                 if (assistantIcon != null) {
                     // Solo la forma, nel colore delle altre icone: chiara su fondo scuro, scura su fondo chiaro.

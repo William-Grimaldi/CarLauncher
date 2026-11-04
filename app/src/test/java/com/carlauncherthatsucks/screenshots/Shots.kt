@@ -53,6 +53,7 @@ class Shots {
         permissions: Boolean = true,
         gps: GpsStatus = if (permissions) GpsStatus.FIX else GpsStatus.NO_PERMISSION,
         assistantIcon: android.graphics.Bitmap? = null,
+        recordingSince: Long? = null,
     ) = HomeScreen(
         speed = Fixtures.speed,
         speedLimit = 70,
@@ -70,7 +71,7 @@ class Shots {
         onOpenNavigation = {}, onPlayPause = {}, onNext = {}, onPrevious = {}, onOpenPlayer = {},
         onOpenNotification = {}, onDismissNotification = {}, onDismissAll = {},
         onReplyNotification = { _, _ -> },
-        onApps = {}, onNavigationButton = {}, onPhone = {}, assistantIcon = assistantIcon, onAssistant = {}, onVideo = {}, onLaunchApp = {},
+        onApps = {}, onNavigationButton = {}, onPhone = {}, assistantIcon = assistantIcon, onAssistant = {}, onVideo = {}, recordingSince = recordingSince, onSaveRecording = {}, onLaunchApp = {},
     )
 
     @Test fun home_dark() = paparazzi.snapshot { Themed { Home() } }
@@ -85,6 +86,10 @@ class Shots {
         CarTheme(dark = darkThemeFor(bg, systemDark = true), dynamicColor = false) {
             LauncherBackdrop(bg) { Home(assistantIcon = Fixtures.iconShape()) }
         }
+    }
+
+    @Test fun home_dashcam() = paparazzi.snapshot {
+        Themed { Home(recordingSince = System.currentTimeMillis() - 754_000L) }
     }
 
     @Test fun home_gps_approximate() = paparazzi.snapshot { Themed { Home(gps = GpsStatus.APPROXIMATE_ONLY) } }

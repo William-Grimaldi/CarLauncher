@@ -39,7 +39,7 @@ import com.carlauncherthatsucks.data.NotificationStore
 import com.carlauncherthatsucks.data.Prefs
 import com.carlauncherthatsucks.data.DeviceAssistant
 import com.carlauncherthatsucks.data.GpsStatus
-import com.carlauncherthatsucks.data.VideoCamera
+import com.carlauncherthatsucks.dashcam.Dashcam
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.compose.runtime.rememberCoroutineScope
 import kotlinx.coroutines.launch
@@ -127,6 +127,17 @@ fun CarLauncherApp(
         }
     }
     val assistantIcon by vm.assistantIcon.collectAsStateWithLifecycle()
+    val recordingSince by Dashcam.recordingSince.collectAsStateWithLifecycle()
+    val dashcamPermissions = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestMultiplePermissions()
+    ) {
+        // Il microfono è facoltativo: senza, la dashcam registra solo il video.
+        if (Dashcam.hasCameraPermission(context)) {
+            Dashcam.start(context)
+        } else {
+            Toast.makeText(context, "Per la dashcam serve il permesso della fotocamera", Toast.LENGTH_LONG).show()
+        }
+    }
 
     LauncherBackdrop(settings.background) {
     Box(
@@ -187,7 +198,23 @@ fun CarLauncherApp(
             // L'elenco app si ricarica a ogni ritorno al launcher: l'icona segue installazioni/rimozioni.
             assistantIcon = assistantIcon,
             onAssistant = { DeviceAssistant.launch(context) },
-            onVideo = { VideoCamera.open(context) },
+            onVideo = {
+                val prefs = context.getSharedPreferences("dashcam", Context.MODE_PRIVATE)
+                val askMic = !Dashcam.hasMicPermission(context) && !prefs.getBoolean("mic_asked", false)
+                when {
+                    recordingSince != null -> Dashcam.stop(context)
+                    Dashcam.hasCameraPermission(context) && !askMic -> Dashcam.start(context)
+                    else -> {
+                        // Il microfono lo chiediamo una volta sola: se lo neghi, niente audio e niente insistenza.
+                        prefs.edit().putBoolean("mic_asked", true).apply()
+                        dashcamPermissions.launch(
+                            arrayOf(Manifest.permission.CAMERA, Manifest.permission.RECORD_AUDIO)
+                        )
+                    }
+                }
+            },
+            recordingSince = recordingSince,
+            onSaveRecording = { Dashcam.saveRecent(context) },
             onLaunchApp = { AppsRepository.launch(context, it) },
         )
 

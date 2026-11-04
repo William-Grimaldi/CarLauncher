@@ -69,6 +69,9 @@ object Dash {
     val SignRing = Color(0xFFD32F2F)
     val SignFace = Color(0xFFFFFFFF)
     val SignInk = Color(0xFF1A1A1A)
+
+    /** Rosso "REC": solo per la dashcam in registrazione. */
+    val Rec = Color(0xFFE53935)
 }
 
 private val fallbackDark = darkColorScheme(

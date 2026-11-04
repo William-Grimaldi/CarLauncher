@@ -55,6 +55,8 @@ fun HomeScreen(
     assistantIcon: android.graphics.Bitmap?,
     onAssistant: () -> Unit,
     onVideo: () -> Unit,
+    recordingSince: Long?,
+    onSaveRecording: () -> Unit,
     onLaunchApp: (AppInfo) -> Unit,
 ) {
     Column(
@@ -67,6 +69,8 @@ fun HomeScreen(
             weatherStatus = weatherStatus,
             gpsStatus = gpsStatus,
             onGpsClick = onGpsClick,
+            recordingSince = recordingSince,
+            onSaveRecording = onSaveRecording,
             onWeatherClick = onRefreshWeather,
         )
 
@@ -148,6 +152,7 @@ fun HomeScreen(
             assistantIcon = assistantIcon,
             onAssistant = onAssistant,
             onVideo = onVideo,
+            recording = recordingSince != null,
             onLaunch = onLaunchApp,
         )
     }

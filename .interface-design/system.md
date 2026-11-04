@@ -28,6 +28,7 @@ Usare sempre i token, mai colori letterali (eccezioni documentate sotto).
 | `WarningLamp` | spie ambra: permessi mancanti, GPS assente | ambra (chiaro/scuro) |
 | `CallGreen` | solo il pulsante "chiama" | verde fisso |
 | `Sun`, `Rain` | icone meteo (hanno un significato) | fissi |
+| `Rec` | solo "● REC" della dashcam e il pulsante che la ferma | rosso fisso |
 | `SignRing`, `SignFace`, `SignInk` | solo il cartello del limite di velocità (colori del segnale stradale) | fissi |
 
 Regole colore:

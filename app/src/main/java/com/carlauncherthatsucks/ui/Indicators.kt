@@ -33,6 +33,7 @@ import androidx.compose.material.icons.filled.Grain
 import androidx.compose.material.icons.filled.NightsStay
 import androidx.compose.material.icons.filled.Umbrella
 import androidx.compose.material.icons.filled.WbSunny
+import androidx.compose.material.icons.filled.Save
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -157,6 +158,8 @@ fun StatusStrip(
     weatherStatus: WeatherStatus,
     gpsStatus: GpsStatus,
     onGpsClick: () -> Unit,
+    recordingSince: Long?,
+    onSaveRecording: () -> Unit,
     onWeatherClick: () -> Unit,
 ) {
     val now by produceState(System.currentTimeMillis()) {
@@ -180,6 +183,31 @@ fun StatusStrip(
         Text(date, style = MaterialTheme.typography.labelLarge, color = Dash.Label)
 
         Spacer(Modifier.weight(1f))
+
+        // Dashcam: pallino rosso e durata, come il "REC" di una videocamera.
+        // Un tocco mette al sicuro gli ultimi 10 minuti (es. dopo un imprevisto).
+        if (recordingSince != null) {
+            Row(
+                Modifier
+                    .clip(MaterialTheme.shapes.small)
+                    .clickable(onClick = onSaveRecording)
+                    .heightIn(min = 48.dp)
+                    .padding(horizontal = 6.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Box(Modifier.size(8.dp).clip(CircleShape).background(Dash.Rec))
+                Spacer(Modifier.width(6.dp))
+                Text(
+                    "REC " + formatElapsed(now - recordingSince),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = Dash.Rec,
+                    maxLines = 1,
+                )
+                Spacer(Modifier.width(8.dp))
+                Icon(Icons.Filled.Save, "Salva gli ultimi 10 minuti", tint = Dash.Label, modifier = Modifier.size(20.dp))
+            }
+            Spacer(Modifier.width(4.dp))
+        }
 
         // Spia GPS: dice perché manca la velocità; se si può rimediare, il tocco porta lì.
         val gpsLabel = when (gpsStatus) {
@@ -381,3 +409,12 @@ fun Modifier.blockTouches(): Modifier = this.clickable(
     indication = null,
     onClick = {},
 )
+
+/** Durata "m:ss" o "h:mm:ss". */
+fun formatElapsed(ms: Long): String {
+    val total = (ms / 1000).coerceAtLeast(0)
+    val h = total / 3600
+    val m = (total % 3600) / 60
+    val sec = total % 60
+    return if (h > 0) String.format(Locale.US, "%d:%02d:%02d", h, m, sec) else String.format(Locale.US, "%d:%02d", m, sec)
+}

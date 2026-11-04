@@ -157,6 +157,19 @@ fun SettingsScreen(
             onPickImage = onPickBackgroundImage,
         )
 
+        SectionTitle("Dashcam")
+        Text(
+            "Il pulsante 📹 del footer avvia subito la registrazione con la fotocamera posteriore " +
+                "(con l'audio, se hai concesso il microfono) e continua anche con CoMaps aperto o lo schermo spento. Registra in loop: " +
+                "tiene gli ultimi ${com.carlauncherthatsucks.dashcam.Dashcam.MAX_SEGMENTS * com.carlauncherthatsucks.dashcam.Dashcam.SEGMENT_MS / 60_000} " +
+                "minuti a spezzoni da ${com.carlauncherthatsucks.dashcam.Dashcam.SEGMENT_MS / 60_000}, in galleria nella cartella " +
+                "Movies/${com.carlauncherthatsucks.dashcam.Dashcam.FOLDER}. Dopo un imprevisto tocca \"REC\" in alto " +
+                "(o \"Salva\" nella notifica): gli ultimi 10 minuti vanno in " +
+                "Movies/${com.carlauncherthatsucks.dashcam.Dashcam.SAVED_FOLDER} e il loop non li cancella più.",
+            style = MaterialTheme.typography.bodyMedium,
+            color = Dash.Label,
+        )
+
         SectionTitle("Schermo")
         Row(
             Modifier

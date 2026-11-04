@@ -50,6 +50,13 @@ dependencies {
     implementation("androidx.compose.material3:material3")
     implementation("androidx.compose.material:material-icons-extended")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")
+    // Dashcam: registrazione video in background (servizio in primo piano di tipo "camera").
+    val cameraX = "1.4.2"
+    implementation("androidx.camera:camera-core:$cameraX")
+    implementation("androidx.camera:camera-camera2:$cameraX")
+    implementation("androidx.camera:camera-lifecycle:$cameraX")
+    implementation("androidx.camera:camera-video:$cameraX")
+    implementation("androidx.lifecycle:lifecycle-service:2.8.7")
 
     testImplementation("junit:junit:4.13.2")
     // Implementazione reale di org.json per i test JVM (quella di android.jar è solo uno stub).
