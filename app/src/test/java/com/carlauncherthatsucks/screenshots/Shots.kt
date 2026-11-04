@@ -24,11 +24,6 @@ import com.carlauncherthatsucks.ui.HomeScreen
 import com.carlauncherthatsucks.ui.PhoneScreen
 import com.carlauncherthatsucks.ui.SettingsScreen
 import com.carlauncherthatsucks.data.Prefs
-import com.carlauncherthatsucks.data.ApiConfig
-import com.carlauncherthatsucks.data.AssistantProvider
-import com.carlauncherthatsucks.data.VoicePhase
-import com.carlauncherthatsucks.data.VoiceUiState
-import com.carlauncherthatsucks.ui.VoiceChatScreen
 import com.carlauncherthatsucks.data.Settings
 import com.carlauncherthatsucks.data.WeatherPlace
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -51,6 +46,7 @@ class Shots {
     @Composable
     private fun Home(navigating: Boolean = false, permissions: Boolean = true) = HomeScreen(
         speed = Fixtures.speed,
+        speedLimit = 70,
         weather = Fixtures.weather,
         weatherStatus = WeatherStatus.OK,
         navigation = if (navigating) Fixtures.navigation else null,
@@ -62,7 +58,8 @@ class Shots {
         onRequestLocation = {}, onNotificationAccess = {}, onRefreshWeather = {},
         onOpenNavigation = {}, onPlayPause = {}, onNext = {}, onPrevious = {}, onOpenPlayer = {},
         onOpenNotification = {}, onDismissNotification = {}, onDismissAll = {},
-        onApps = {}, onNavigationButton = {}, onPhone = {}, assistant = AssistantProvider.CLAUDE, onAssistant = {}, onLaunchApp = {},
+        onReplyNotification = { _, _ -> },
+        onApps = {}, onNavigationButton = {}, onPhone = {}, onAssistant = {}, onLaunchApp = {},
     )
 
     @Test fun home_dark() = paparazzi.snapshot { Themed { Home() } }
@@ -92,31 +89,13 @@ class Shots {
             SettingsScreen(
                 settings = Settings(
                     weatherPlace = WeatherPlace("Milano, Lombardia, Italia", 45.46, 9.19),
-                    assistant = AssistantProvider.OPENAI_COMPATIBLE,
-                    api = ApiConfig("https://openrouter.ai/api/v1", "sk-or-esempio", "openrouter/auto"),
                 ),
                 prefs = Prefs(ctx),
                 notificationAccess = true, locationPermission = true,
                 contactsPermission = false, callPermission = false,
                 onRequestLocation = {}, onRequestPhone = {}, onSetWeatherCity = { true },
-                onTestApi = { Result.success("ok") },
                 onNotificationAccess = {}, overlayPermission = false, onOverlayPermission = {},
-                onDefaultLauncher = {}, onAppInfo = {}, onClose = {},
-            )
-        }
-    }
-
-    @Test fun voice_chat() = paparazzi.snapshot {
-        Themed {
-            VoiceChatScreen(
-                state = VoiceUiState(
-                    phase = VoicePhase.SPEAKING,
-                    lastQuestion = "C'è traffico in tangenziale a quest'ora?",
-                    lastAnswer = "Non vedo il traffico in tempo reale, ma il venerdì sera la tangenziale è spesso " +
-                        "rallentata verso le uscite principali. CoMaps ti mostra il percorso più rapido.",
-                ),
-                config = ApiConfig("https://openrouter.ai/api/v1", "k", "openrouter/auto"),
-                onMic = {}, onNewConversation = {}, onOpenSettings = {}, onClose = {},
+                onDefaultLauncher = {}, onAssistantSettings = {}, onAppInfo = {}, onClose = {},
             )
         }
     }

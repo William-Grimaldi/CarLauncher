@@ -4,6 +4,7 @@ import android.app.Notification
 import android.app.NotificationManager
 import android.content.pm.PackageManager
 import android.graphics.Bitmap
+import android.os.Build
 import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
 import androidx.core.graphics.drawable.toBitmap
@@ -92,23 +93,48 @@ class CarNotificationListener : NotificationListenerService() {
         return Kind.NORMAL
     }
 
-    private fun isSilent(key: String): Boolean {
+    private fun rankingOf(key: String): NotificationListenerService.Ranking? {
         val map = try {
             currentRanking
         } catch (_: Exception) {
             null
-        } ?: return false
+        } ?: return null
         val ranking = NotificationListenerService.Ranking()
-        if (!map.getRanking(key, ranking)) return false
+        return if (map.getRanking(key, ranking)) ranking else null
+    }
+
+    private fun isSilent(key: String): Boolean {
+        val ranking = rankingOf(key) ?: return false
         return ranking.isAmbient || isSilentImportance(ranking.importance)
     }
 
-    /** Se l'utente (o l'app) rende silenziosa una notifica già mostrata, la togliamo dalla lista. */
+    /** Risposte intelligenti generate dal telefono (Android 10+, se il servizio di sistema c'è). */
+    private fun smartReplies(key: String): List<CharSequence> {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return emptyList()
+        return try {
+            rankingOf(key)?.smartReplies.orEmpty()
+        } catch (_: Exception) {
+            emptyList()
+        }
+    }
+
+    /**
+     * Se l'utente (o l'app) rende silenziosa una notifica già mostrata, la togliamo dalla lista.
+     * Le risposte intelligenti del sistema arrivano qui, poco dopo la notifica.
+     */
     override fun onNotificationRankingUpdate(rankingMap: NotificationListenerService.RankingMap) {
         super.onNotificationRankingUpdate(rankingMap)
-        NotificationStore.notifications.value
-            .filter { isSilent(it.key) }
-            .forEach { NotificationStore.remove(it.key) }
+        for (n in NotificationStore.notifications.value) {
+            if (isSilent(n.key)) {
+                NotificationStore.remove(n.key)
+                continue
+            }
+            val reply = n.reply ?: continue
+            val suggestions = mergeSuggestions(smartReplies(n.key), reply.appChoices)
+            if (suggestions != reply.suggestions) {
+                NotificationStore.update(n.key) { it.copy(reply = reply.copy(suggestions = suggestions)) }
+            }
+        }
     }
 
     private fun toCarNotification(sbn: StatusBarNotification): CarNotification? {
@@ -128,6 +154,11 @@ class CarNotificationListener : NotificationListenerService() {
             largeIcon = largeIcon(n),
             contentIntent = n.contentIntent,
             clearable = sbn.isClearable,
+            reply = try {
+                quickReplyOf(n, smartReplies(sbn.key))
+            } catch (_: Exception) {
+                null
+            },
         )
     }
 

@@ -8,14 +8,15 @@ Launcher Android per l'auto, **solo verticale**, tema scuro e pulsanti grandi. N
 | Sezione | Cosa fa |
 |---|---|
 | **Velocità** | km/h letti dal GPS del telefono (con stima da distanza/tempo se il chip non fornisce la velocità). |
+| **Limite di velocità** | Cartello accanto al quadrante con il limite della strada percorsa, da [OpenStreetMap](https://www.openstreetmap.org) tramite l'API Overpass (gratuita, senza chiave): scarica le strade nel raggio di 500 m e sceglie quella più vicina e allineata con la direzione di marcia. Oltre il limite (+3 km/h) il numero diventa ambra. Serve la connessione; dove OSM non ha il dato il cartello non compare. |
 | **Meteo** | Icona + temperatura da [Open-Meteo](https://open-meteo.com) (gratuito, senza chiave). Usa GPS, rete, "fused" e posizione passiva; se non c'è nessuna posizione usa la **città di riserva** impostata nelle impostazioni. Tocca per aggiornare. |
 | **Navigazione (CoMaps)** | Pulsante nel footer: se CoMaps sta navigando apre la **modalità guida** — CoMaps a schermo intero (mappa, percorso, indicazioni) con sopra un pannello trascinabile con velocità e controlli musicali e un tasto per tornare alla home. Altrimenti apre la ricerca della destinazione (e poi la modalità guida). Richiede il permesso "mostra sopra altre app". |
 | **Telefono** | Integrato nel launcher: griglia di contatti preferiti con foto (scelti dalla rubrica) e tastierino. Un tocco = chiamata. |
-| **Assistente vocale** | Pulsante nel footer, configurabile in impostazioni: **Claude** (app, modalità vocale se disponibile), **Gemini** (app, Gemini Live se disponibile) oppure **qualsiasi API compatibile OpenAI** (`/chat/completions`): chat vocale dentro il launcher — riconoscimento vocale di sistema, risposta breve del modello letta ad alta voce, poi riascolta da solo. Preset per OpenAI, Gemini API, Claude API, OpenRouter, Ollama in rete locale. La chiave API resta sul telefono ed è esclusa dai backup. |
+| **Assistente** | Pulsante 🎤 nel footer: apre l'assistente digitale del telefono (Gemini, Google Assistant, Bixby, …), lo stesso che si apre tenendo premuto il tasto di accensione. Si sceglie in Impostazioni → "Assistente del telefono". |
 | **Musica** | Copertina, titolo, artista, avanzamento e controlli ⏮ ⏯ ⏭ della sessione multimediale attiva (Spotify, VLC, YouTube Music, radio, …). |
-| **Notifiche** | Ultime notifiche (escluse quelle silenziose) con app, ora, titolo e testo; tocca per aprirle, ✕ per eliminarle, “Cancella tutte”. |
+| **Notifiche** | Ultime notifiche (escluse quelle silenziose) con app, ora, titolo e testo; tocca per aprirle, ✕ per eliminarle, “Cancella tutte”. Sotto i messaggi, le **risposte suggerite** dal telefono (risposte intelligenti di Android) o dall'app: un tocco e la risposta parte. |
 | **Stile** | "Quadro strumenti di notte" su base Material You: la velocità domina in un quadrante ad arco, superfici grafite tonali, una sola retroilluminazione (il colore dinamico dello sfondo), spie ambra per gli avvisi, numeri in Barlow Semi Condensed (font ispirato alla segnaletica stradale, licenza OFL). Tema chiaro/scuro di sistema. |
-| **Footer** | App · Navigazione · Telefono · fino a 3 app fissate (tieni premuta un'app nel drawer) · Assistente vocale. Le impostazioni sono nel drawer delle app (⚙). |
+| **Footer** | App · Navigazione · Telefono · fino a 3 app fissate (tieni premuta un'app nel drawer) · Assistente del telefono. Le impostazioni sono nel drawer delle app (⚙). |
 
 L'orientamento è bloccato in verticale (`screenOrientation="portrait"` + richiesta a runtime).
 
@@ -59,6 +60,9 @@ app/src/main/java/com/carlauncherthatsucks/
 │   ├── MediaRepository.kt     # MediaSessionManager
 │   ├── LocationRepository.kt  # velocità GPS (LocationManager)
 │   ├── WeatherRepository.kt   # Open-Meteo
+│   ├── SpeedLimit.kt          # limite di velocità da OpenStreetMap (Overpass)
+│   ├── QuickReplies.kt        # risposte suggerite alle notifiche
+│   ├── DeviceAssistant.kt     # assistente del telefono
 │   ├── CoMaps.kt              # intent verso CoMaps
 │   ├── AppsRepository.kt
 │   └── Prefs.kt

@@ -5,7 +5,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
 import org.junit.Test
 
-class PhoneAndClaudeTest {
+class PhoneAndWeatherTest {
     private fun fav(n: Int) = FavoriteContact("key$n", "Contatto $n", "+39 333 000 00$n", null)
 
     @Test
@@ -62,18 +62,6 @@ class PhoneAndClaudeTest {
     @Test
     fun `normalizzazione numeri`() {
         assertEquals("+393331234567", normalizeNumber("+39 333-123 (45) 67"))
-    }
-
-    @Test
-    fun `scorciatoia vocale di Claude`() {
-        val shortcuts = listOf(
-            ShortcutCandidate("new_chat", "Nuova chat", null),
-            ShortcutCandidate("camera", "Fotocamera", null),
-            ShortcutCandidate("sc_3", "Modalità vocale", null),
-        )
-        assertEquals("sc_3", pickVoiceShortcut(shortcuts)?.id)
-        assertEquals("voice_mode", pickVoiceShortcut(listOf(ShortcutCandidate("voice_mode", null, null)))?.id)
-        assertNull(pickVoiceShortcut(shortcuts.take(2)))
     }
 
     @Test

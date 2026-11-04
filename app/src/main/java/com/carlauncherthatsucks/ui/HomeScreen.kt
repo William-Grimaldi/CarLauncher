@@ -14,7 +14,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.carlauncherthatsucks.data.AppInfo
-import com.carlauncherthatsucks.data.AssistantProvider
 import com.carlauncherthatsucks.data.CarNotification
 import com.carlauncherthatsucks.data.MediaState
 import com.carlauncherthatsucks.data.NavigationInfo
@@ -26,6 +25,7 @@ import com.carlauncherthatsucks.data.WeatherStatus
 @Composable
 fun HomeScreen(
     speed: SpeedState,
+    speedLimit: Int?,
     weather: Weather?,
     weatherStatus: WeatherStatus,
     navigation: NavigationInfo?,
@@ -45,10 +45,10 @@ fun HomeScreen(
     onOpenNotification: (CarNotification) -> Unit,
     onDismissNotification: (CarNotification) -> Unit,
     onDismissAll: () -> Unit,
+    onReplyNotification: (CarNotification, String) -> Unit,
     onApps: () -> Unit,
     onNavigationButton: () -> Unit,
     onPhone: () -> Unit,
-    assistant: AssistantProvider,
     onAssistant: () -> Unit,
     onLaunchApp: (AppInfo) -> Unit,
 ) {
@@ -92,7 +92,16 @@ fun HomeScreen(
                 },
                 stroke = if (navigating) 8.dp else 12.dp,
                 showTicks = !navigating,
+                limitKmh = speedLimit,
             )
+            // Nell'angolo libero sopra l'arco: si legge insieme alla velocità.
+            if (speedLimit != null) {
+                SpeedLimitSign(
+                    limitKmh = speedLimit,
+                    size = 56.dp,
+                    modifier = Modifier.align(Alignment.TopEnd),
+                )
+            }
         }
 
         navigation?.let { nav ->
@@ -118,6 +127,7 @@ fun HomeScreen(
             onOpen = onOpenNotification,
             onDismiss = onDismissNotification,
             onDismissAll = onDismissAll,
+            onReply = onReplyNotification,
             modifier = Modifier.weight(1f),
         )
 
@@ -129,7 +139,6 @@ fun HomeScreen(
             onApps = onApps,
             onNavigation = onNavigationButton,
             onPhone = onPhone,
-            assistant = assistant,
             onAssistant = onAssistant,
             onLaunch = onLaunchApp,
         )

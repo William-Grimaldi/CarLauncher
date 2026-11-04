@@ -37,14 +37,11 @@ import com.carlauncherthatsucks.data.AppsRepository
 import com.carlauncherthatsucks.data.CoMaps
 import com.carlauncherthatsucks.data.NotificationStore
 import com.carlauncherthatsucks.data.Prefs
-import com.carlauncherthatsucks.data.AssistantApps
-import com.carlauncherthatsucks.data.AssistantProvider
-import com.carlauncherthatsucks.data.ChatApi
-import com.carlauncherthatsucks.data.ChatMessage
+import com.carlauncherthatsucks.data.DeviceAssistant
 import com.carlauncherthatsucks.data.sendFromForeground
 import com.carlauncherthatsucks.drive.DriveOverlayService
 
-private enum class Overlay { NONE, APPS, SETTINGS, PHONE, VOICE }
+private enum class Overlay { NONE, APPS, SETTINGS, PHONE }
 
 @Composable
 fun CarLauncherApp(
@@ -58,6 +55,7 @@ fun CarLauncherApp(
 
     val settings by vm.prefs.settings.collectAsStateWithLifecycle()
     val speed by vm.location.speed.collectAsStateWithLifecycle()
+    val speedLimit by vm.speedLimit.collectAsStateWithLifecycle()
     val weather by vm.weather.collectAsStateWithLifecycle()
     val weatherStatus by vm.weatherStatus.collectAsStateWithLifecycle()
     val contacts by vm.contacts.collectAsStateWithLifecycle()
@@ -120,6 +118,7 @@ fun CarLauncherApp(
     ) {
         HomeScreen(
             speed = speed,
+            speedLimit = speedLimit,
             weather = weather,
             weatherStatus = weatherStatus,
             navigation = navigation,
@@ -147,19 +146,20 @@ fun CarLauncherApp(
             },
             onDismissNotification = { NotificationStore.dismiss(it.key) },
             onDismissAll = { NotificationStore.dismissAll() },
+            onReplyNotification = { n, text ->
+                val sent = n.reply?.sender?.send(context, text) == true
+                Toast.makeText(
+                    context,
+                    if (sent) "Risposta inviata a ${n.title.ifBlank { n.appLabel }}" else "Risposta non inviata",
+                    Toast.LENGTH_SHORT,
+                ).show()
+            },
             onApps = { overlay = Overlay.APPS },
             onNavigationButton = {
                 if (navigation != null) openNavigation() else showSearch = true
             },
             onPhone = { overlay = Overlay.PHONE },
-            assistant = settings.assistant,
-            onAssistant = {
-                when (settings.assistant) {
-                    AssistantProvider.CLAUDE -> AssistantApps.startVoice(context, AssistantApps.CLAUDE)
-                    AssistantProvider.GEMINI -> AssistantApps.startVoice(context, AssistantApps.GEMINI)
-                    AssistantProvider.OPENAI_COMPATIBLE -> overlay = Overlay.VOICE
-                }
-            },
+            onAssistant = { DeviceAssistant.launch(context) },
             onLaunchApp = { AppsRepository.launch(context, it) },
         )
 
@@ -189,13 +189,11 @@ fun CarLauncherApp(
                     )
                 },
                 onSetWeatherCity = { vm.setWeatherCity(it) },
-                onTestApi = { cfg ->
-                    runCatching { ChatApi.complete(cfg, listOf(ChatMessage("user", "Rispondi solo con: ok"))) }
-                },
                 overlayPermission = overlayPermission,
                 onOverlayPermission = { openOverlaySettings(context) },
                 onNotificationAccess = { openNotificationAccess(context) },
                 onDefaultLauncher = { openHomeSettings(context) },
+                onAssistantSettings = { openAssistantSettings(context) },
                 onAppInfo = { openAppInfo(context) },
                 onClose = { overlay = Overlay.NONE },
             )
@@ -207,11 +205,6 @@ fun CarLauncherApp(
                 onLoadContacts = { vm.loadContacts() },
                 onPermissionsChanged = { vm.refreshPermissions() },
                 onToggleFavorite = { vm.prefs.toggleFavorite(it) },
-                onClose = { overlay = Overlay.NONE },
-            )
-            Overlay.VOICE -> VoiceChatRoute(
-                config = settings.api,
-                onOpenSettings = { overlay = Overlay.SETTINGS },
                 onClose = { overlay = Overlay.NONE },
             )
             Overlay.NONE -> Unit
@@ -275,6 +268,17 @@ private fun openOverlaySettings(context: Context) = safeStart(
 
 private fun openHomeSettings(context: Context) =
     safeStart(context, Intent(Settings.ACTION_HOME_SETTINGS))
+
+/** "Assistente digitale predefinito"; se il produttore non la espone, le app predefinite. */
+private fun openAssistantSettings(context: Context) {
+    try {
+        context.startActivity(
+            Intent(Settings.ACTION_VOICE_INPUT_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        )
+    } catch (_: Exception) {
+        safeStart(context, Intent(Settings.ACTION_MANAGE_DEFAULT_APPS_SETTINGS))
+    }
+}
 
 private fun openAppInfo(context: Context) = safeStart(
     context,

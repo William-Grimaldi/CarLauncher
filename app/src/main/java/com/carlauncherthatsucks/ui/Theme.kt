@@ -64,6 +64,11 @@ object Dash {
     /** Colori del meteo: hanno un significato (sole, pioggia). */
     val Sun = Color(0xFFFFC83D)
     val Rain = Color(0xFF5DADE2)
+
+    /** Cartello del limite di velocità: i colori del segnale stradale, riconoscibili a colpo d'occhio. */
+    val SignRing = Color(0xFFD32F2F)
+    val SignFace = Color(0xFFFFFFFF)
+    val SignInk = Color(0xFF1A1A1A)
 }
 
 private val fallbackDark = darkColorScheme(

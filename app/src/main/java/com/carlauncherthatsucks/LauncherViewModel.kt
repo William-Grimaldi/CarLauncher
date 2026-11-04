@@ -2,12 +2,16 @@ package com.carlauncherthatsucks
 
 import android.app.Application
 import android.location.Location
+import android.location.LocationManager
+import android.os.SystemClock
 import androidx.core.app.NotificationManagerCompat
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.carlauncherthatsucks.data.AppInfo
 import com.carlauncherthatsucks.data.AppsRepository
 import com.carlauncherthatsucks.data.Contacts
+import com.carlauncherthatsucks.data.GeoPoint
+import com.carlauncherthatsucks.data.SpeedLimitTracker
 import com.carlauncherthatsucks.data.LocationRepository
 import com.carlauncherthatsucks.data.MediaRepository
 import com.carlauncherthatsucks.data.PhoneContact
@@ -58,6 +62,12 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
     private val _callPermission = MutableStateFlow(false)
     val callPermission: StateFlow<Boolean> = _callPermission.asStateFlow()
 
+    /** Limite di velocità della strada attuale (km/h), null se sconosciuto. */
+    private val _speedLimit = MutableStateFlow<Int?>(null)
+    val speedLimit: StateFlow<Int?> = _speedLimit.asStateFlow()
+    private val speedLimitTracker = SpeedLimitTracker()
+    private var speedLimitJob: Job? = null
+
     private var tickerJob: Job? = null
     private var weatherJob: Job? = null
     private var lastWeatherAttempt = 0L
@@ -75,6 +85,14 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
                 }
             }
         }
+        if (speedLimitJob?.isActive != true) {
+            speedLimitJob = viewModelScope.launch {
+                while (isActive) {
+                    updateSpeedLimit()
+                    delay(2_000)
+                }
+            }
+        }
         if (weatherJob?.isActive != true) {
             weatherJob = viewModelScope.launch {
                 while (isActive) {
@@ -88,6 +106,7 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
     fun onStop() {
         tickerJob?.cancel()
         weatherJob?.cancel()
+        speedLimitJob?.cancel()
         location.stop()
         media.stop()
     }
@@ -141,6 +160,27 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
         prefs.update { it.copy(weatherPlace = place) }
         refreshWeatherNow()
         return true
+    }
+
+    /** Solo con un fix GPS recente e preciso: con la posizione di rete si sbaglierebbe strada. */
+    private suspend fun updateSpeedLimit() {
+        val loc = location.location.value
+        val ageMs = loc?.let { (SystemClock.elapsedRealtimeNanos() - it.elapsedRealtimeNanos) / 1_000_000 }
+        if (loc == null || !location.speed.value.hasGpsFix ||
+            loc.provider != LocationManager.GPS_PROVIDER ||
+            (ageMs ?: Long.MAX_VALUE) >= 5_000 ||
+            (loc.hasAccuracy() && loc.accuracy > 30f)
+        ) {
+            _speedLimit.value = null
+            return
+        }
+        // Da fermi la direzione del GPS non è affidabile.
+        val bearing = if (loc.hasBearing() && loc.hasSpeed() && loc.speed > 3f) loc.bearing else null
+        _speedLimit.value = speedLimitTracker.limitAt(
+            GeoPoint(loc.latitude, loc.longitude),
+            bearing,
+            SystemClock.elapsedRealtime(),
+        )
     }
 
     private suspend fun maybeRefreshWeather() {

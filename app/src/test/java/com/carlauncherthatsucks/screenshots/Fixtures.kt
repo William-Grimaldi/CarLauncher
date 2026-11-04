@@ -9,6 +9,7 @@ import com.carlauncherthatsucks.data.CarNotification
 import com.carlauncherthatsucks.data.FavoriteContact
 import com.carlauncherthatsucks.data.MediaState
 import com.carlauncherthatsucks.data.NavigationInfo
+import com.carlauncherthatsucks.data.QuickReply
 import com.carlauncherthatsucks.data.SpeedState
 import com.carlauncherthatsucks.data.Weather
 
@@ -41,7 +42,8 @@ object Fixtures {
 
     val notifications = listOf(
         CarNotification("1", "org.telegram", "Telegram", "Giulia", "Sono già al casello, ti aspetto lì 👋",
-            NOW - 60_000, null, art(0xFF81B29A.toInt(), 0xFF3D405B.toInt()), null, true),
+            NOW - 60_000, null, art(0xFF81B29A.toInt(), 0xFF3D405B.toInt()), null, true,
+            reply = QuickReply({ _, _ -> true }, emptyList(), listOf("Arrivo tra poco", "Ok 👍", "Sono in macchina"))),
         CarNotification("2", "com.whatsapp", "WhatsApp", "Calcetto giovedì", "Marco: chi porta il pallone?",
             NOW - 600_000, null, null, null, true),
         CarNotification("3", "com.google.android.gm", "Email", "Conferma prenotazione",

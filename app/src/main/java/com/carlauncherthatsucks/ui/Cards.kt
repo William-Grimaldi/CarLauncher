@@ -21,13 +21,14 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Apps
-import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.GraphicEq
+import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material.icons.filled.MusicNote
 import androidx.compose.material.icons.filled.Navigation
 import androidx.compose.material.icons.filled.Pause
@@ -60,7 +61,6 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.carlauncherthatsucks.data.AppInfo
-import com.carlauncherthatsucks.data.AssistantProvider
 import com.carlauncherthatsucks.data.CarNotification
 import com.carlauncherthatsucks.data.MediaState
 import com.carlauncherthatsucks.data.NavigationInfo
@@ -292,6 +292,7 @@ fun NotificationsList(
     onOpen: (CarNotification) -> Unit,
     onDismiss: (CarNotification) -> Unit,
     onDismissAll: () -> Unit,
+    onReply: (CarNotification, String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(modifier.fillMaxWidth()) {
@@ -354,6 +355,7 @@ fun NotificationsList(
                         shape = segmentedShape(index, notifications.size),
                         onOpen = { onOpen(n) },
                         onDismiss = { onDismiss(n) },
+                        onReply = { text -> onReply(n, text) },
                     )
                 }
             }
@@ -367,6 +369,7 @@ private fun NotificationRow(
     shape: androidx.compose.ui.graphics.Shape,
     onOpen: () -> Unit,
     onDismiss: () -> Unit,
+    onReply: (String) -> Unit,
 ) {
     Surface(onClick = onOpen, modifier = Modifier.fillMaxWidth(), shape = shape, color = Dash.Panel) {
         Row(
@@ -412,6 +415,11 @@ private fun NotificationRow(
                         overflow = TextOverflow.Ellipsis,
                     )
                 }
+                val suggestions = n.reply?.suggestions.orEmpty()
+                if (suggestions.isNotEmpty()) {
+                    Spacer(Modifier.height(8.dp))
+                    ReplyChips(suggestions, onReply)
+                }
             }
             if (n.clearable) {
                 IconButton(onClick = onDismiss, modifier = Modifier.size(48.dp)) {
@@ -419,6 +427,41 @@ private fun NotificationRow(
                 }
             } else {
                 Spacer(Modifier.width(12.dp))
+            }
+        }
+    }
+}
+
+/**
+ * Risposte suggerite: un tocco e la risposta parte. Riga scorrevole, raggio 8 (riga 20 − padding 12),
+ * tono `PanelRaised` dentro la riga `Panel`.
+ */
+@Composable
+private fun ReplyChips(suggestions: List<String>, onReply: (String) -> Unit) {
+    Row(
+        Modifier.horizontalScroll(rememberScrollState()),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        suggestions.forEach { text ->
+            Surface(
+                onClick = { onReply(text) },
+                shape = RoundedCornerShape(8.dp),
+                color = Dash.PanelRaised,
+                contentColor = Dash.Numeral,
+            ) {
+                Box(
+                    Modifier
+                        .heightIn(min = 48.dp)
+                        .padding(horizontal = 16.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(
+                        text,
+                        style = MaterialTheme.typography.labelLarge,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
             }
         }
     }
@@ -456,7 +499,6 @@ fun Dock(
     onApps: () -> Unit,
     onNavigation: () -> Unit,
     onPhone: () -> Unit,
-    assistant: AssistantProvider,
     onAssistant: () -> Unit,
     onLaunch: (AppInfo) -> Unit,
 ) {
@@ -490,11 +532,7 @@ fun Dock(
                 }
             }
             DockButton(onAssistant) {
-                Icon(
-                    if (assistant == AssistantProvider.GEMINI) Icons.Filled.AutoAwesome else Icons.Filled.GraphicEq,
-                    "Assistente vocale (${assistant.label})",
-                    modifier = Modifier.size(26.dp),
-                )
+                Icon(Icons.Filled.Mic, "Assistente del telefono", modifier = Modifier.size(26.dp))
             }
         }
     }

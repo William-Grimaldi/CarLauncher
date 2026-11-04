@@ -1,6 +1,7 @@
 package com.carlauncherthatsucks.data
 
 import android.app.PendingIntent
+import android.content.Context
 import android.graphics.Bitmap
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -19,7 +20,24 @@ data class CarNotification(
     val largeIcon: Bitmap?,
     val contentIntent: PendingIntent?,
     val clearable: Boolean,
+    /** Azione "Rispondi" della notifica, se c'è. */
+    val reply: QuickReply? = null,
 )
+
+/**
+ * Risposta rapida: l'azione "Rispondi" dell'app (con il campo da compilare) e le risposte
+ * suggerite, quelle del telefono (risposte intelligenti di sistema) e quelle proposte dall'app.
+ */
+data class QuickReply(
+    val sender: ReplySender,
+    val appChoices: List<String>,
+    val suggestions: List<String>,
+)
+
+/** Invia il testo all'app che ha mostrato la notifica. */
+fun interface ReplySender {
+    fun send(context: Context, text: String): Boolean
+}
 
 /** Istruzioni di navigazione lette dalla notifica in corso di CoMaps. */
 data class NavigationInfo(
@@ -67,6 +85,11 @@ object NotificationStore {
     internal fun upsert(item: CarNotification) {
         val list = _notifications.value.filterNot { it.key == item.key } + item
         _notifications.value = list.sortedByDescending { it.postTime }.take(MAX_NOTIFICATIONS)
+    }
+
+    /** Aggiorna una notifica già in lista (ad es. quando arrivano le risposte suggerite). */
+    internal fun update(key: String, transform: (CarNotification) -> CarNotification) {
+        _notifications.value = _notifications.value.map { if (it.key == key) transform(it) else it }
     }
 
     internal fun remove(key: String) {

@@ -55,7 +55,6 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.carlauncherthatsucks.data.ApiConfig
 import com.carlauncherthatsucks.data.Prefs
 import com.carlauncherthatsucks.data.Settings
 
@@ -70,11 +69,11 @@ fun SettingsScreen(
     onRequestLocation: () -> Unit,
     onRequestPhone: () -> Unit,
     onSetWeatherCity: suspend (String) -> Boolean,
-    onTestApi: suspend (ApiConfig) -> Result<String>,
     onNotificationAccess: () -> Unit,
     overlayPermission: Boolean,
     onOverlayPermission: () -> Unit,
     onDefaultLauncher: () -> Unit,
+    onAssistantSettings: () -> Unit,
     onAppInfo: () -> Unit,
     onClose: () -> Unit,
 ) {
@@ -149,15 +148,6 @@ fun SettingsScreen(
             }
         }
 
-        SectionTitle("Assistente vocale")
-        AssistantSettings(
-            provider = settings.assistant,
-            api = settings.api,
-            onProvider = { p -> prefs.update { it.copy(assistant = p) } },
-            onApi = { a -> prefs.update { it.copy(api = a) } },
-            onTestApi = onTestApi,
-        )
-
         SectionTitle("Schermo")
         Row(
             Modifier
@@ -196,8 +186,9 @@ fun SettingsScreen(
         }
         SectionTitle("Sistema")
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            LinkRow("Imposta come launcher predefinito", segmentedShape(0, 2), onDefaultLauncher)
-            LinkRow("Informazioni app", segmentedShape(1, 2), onAppInfo)
+            LinkRow("Imposta come launcher predefinito", segmentedShape(0, 3), onDefaultLauncher)
+            LinkRow("Assistente del telefono", segmentedShape(1, 3), onAssistantSettings)
+            LinkRow("Informazioni app", segmentedShape(2, 3), onAppInfo)
         }
         Text(
             "Se l'accesso alle notifiche è disattivato e non si attiva: apri \"Informazioni app\", " +

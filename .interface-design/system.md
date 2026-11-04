@@ -28,6 +28,7 @@ Usare sempre i token, mai colori letterali (eccezioni documentate sotto).
 | `WarningLamp` | spie ambra: permessi mancanti, GPS assente | ambra (chiaro/scuro) |
 | `CallGreen` | solo il pulsante "chiama" | verde fisso |
 | `Sun`, `Rain` | icone meteo (hanno un significato) | fissi |
+| `SignRing`, `SignFace`, `SignInk` | solo il cartello del limite di velocità (colori del segnale stradale) | fissi |
 
 Regole colore:
 - ~60/30/10: grafite / tono dei pannelli / accento. Il `Backlight` pieno compare al massimo in due punti per vista.
@@ -82,8 +83,8 @@ La gerarchia si fa con peso + colore (`Numeral`/`Label`/`Note`/`Off`), non solo 
 - **Dock** — pillola 72dp `Panel` raggio 36, padding 8; pulsanti a peso uguale, raggio 28, icone 26 `Label`; attivo = `BacklightDim`.
 - **PillTabs** — pillola 56dp `Panel` raggio 28, padding 4; scheda attiva `Track`, nessun bordo.
 - **WarningLampRow / StatusRow** — `Lamp()` ambra 8–10dp + titolo; dettaglio in `WarningLamp` se manca, in `Label` se ok (icona check in `Label`, non accento).
-- **VoiceChatScreen** — punto focale: pulsante microfono circolare 144dp; colore = stato (`BacklightDim` pronto, `Backlight` ascolto/lettura, `Track` attesa/errore) con anello di avanzamento 168dp mentre il modello risponde; didascalia `titleMedium`. Sotto: "TU" / "ASSISTENTE" in `labelSmall`, domanda `bodyLarge`/`Label`, risposta 20/28 `Numeral`.
-- **Preset chip** — `Surface` raggio 20, altezza ≥48, `Panel` (selezionato `BacklightDim`), riga scorrevole orizzontale.
+- **SpeedLimitSign** — cerchio 56dp, corona `SignRing` 11%, disco `SignFace`, numero Signage `SignInk`; nell'angolo in alto a destra del quadrante, solo se il limite è noto. Oltre limite + 3 km/h il numero della velocità passa a `WarningLamp`.
+- **ReplyChips** — risposte suggerite sotto il testo della notifica: `Surface` `PanelRaised` raggio 8 (riga 20 − padding 12), altezza ≥48, `labelLarge`, riga scorrevole orizzontale, al massimo 3.
 - **SectionTitle** — `labelSmall` maiuscolo `Label`, padding top 16.
 
 ## Movimento

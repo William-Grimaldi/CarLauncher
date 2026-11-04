@@ -58,6 +58,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.unit.dp
 import com.carlauncherthatsucks.data.SpeedState
 import com.carlauncherthatsucks.data.Weather
@@ -255,8 +256,11 @@ fun SpeedDial(
     unitStyle: TextStyle = MaterialTheme.typography.labelLarge,
     stroke: Dp = 12.dp,
     showTicks: Boolean = true,
+    limitKmh: Int? = null,
 ) {
     val kmh = speed.kmh
+    // Oltre il limite il numero si accende d'ambra, come una spia.
+    val over = kmh != null && limitKmh != null && kmh > limitKmh + SPEED_TOLERANCE_KMH
     val fraction by animateFloatAsState(
         targetValue = ((kmh ?: 0).toFloat() / DIAL_MAX_KMH).coerceIn(0f, 1f),
         animationSpec = tween(durationMillis = 300, easing = EaseInOutDash),
@@ -268,7 +272,15 @@ fun SpeedDial(
 
     Layout(
         content = {
-            Text(kmh?.toString() ?: "--", style = numeralStyle, color = if (kmh != null) Dash.Numeral else Dash.Off)
+            Text(
+                kmh?.toString() ?: "--",
+                style = numeralStyle,
+                color = when {
+                    kmh == null -> Dash.Off
+                    over -> Dash.WarningLamp
+                    else -> Dash.Numeral
+                },
+            )
             Text("km/h", style = unitStyle, color = Dash.Label)
         },
         // L'arco finisce a ~3/4 del diametro: niente spazio morto sotto.
@@ -306,6 +318,34 @@ fun SpeedDial(
             numeral.place((w - numeral.width) / 2, w / 2 - numeral.height / 2)
             unit.place((w - unit.width) / 2, h - unit.height)
         }
+    }
+}
+
+/** Margine prima dell'avviso: il tachimetro dell'auto e il GPS non coincidono mai del tutto. */
+private const val SPEED_TOLERANCE_KMH = 3
+
+/** Cartello del limite di velocità: disco bianco, corona rossa, numero nero. */
+@Composable
+fun SpeedLimitSign(limitKmh: Int, size: Dp, modifier: Modifier = Modifier) {
+    Box(
+        modifier
+            .size(size)
+            .clip(CircleShape)
+            .background(Dash.SignRing)
+            .padding(size * 0.11f)
+            .clip(CircleShape)
+            .background(Dash.SignFace),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            limitKmh.toString(),
+            style = MaterialTheme.typography.headlineMedium.copy(
+                fontSize = (size.value * if (limitKmh >= 100) 0.30f else 0.38f).sp,
+                lineHeight = (size.value * 0.4f).sp,
+            ),
+            color = Dash.SignInk,
+            maxLines = 1,
+        )
     }
 }
 
