@@ -17,6 +17,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import app.cash.paparazzi.DeviceConfig
 import app.cash.paparazzi.Paparazzi
+import com.carlauncherthatsucks.data.GpsStatus
 import com.carlauncherthatsucks.data.WeatherStatus
 import com.carlauncherthatsucks.drive.DrivePanel
 import com.carlauncherthatsucks.ui.CarTheme
@@ -44,9 +45,15 @@ class Shots {
         }
 
     @Composable
-    private fun Home(navigating: Boolean = false, permissions: Boolean = true) = HomeScreen(
+    private fun Home(
+        navigating: Boolean = false,
+        permissions: Boolean = true,
+        gps: GpsStatus = if (permissions) GpsStatus.FIX else GpsStatus.NO_PERMISSION,
+    ) = HomeScreen(
         speed = Fixtures.speed,
         speedLimit = 70,
+        gpsStatus = gps,
+        onGpsClick = {},
         weather = Fixtures.weather,
         weatherStatus = WeatherStatus.OK,
         navigation = if (navigating) Fixtures.navigation else null,
@@ -59,7 +66,7 @@ class Shots {
         onOpenNavigation = {}, onPlayPause = {}, onNext = {}, onPrevious = {}, onOpenPlayer = {},
         onOpenNotification = {}, onDismissNotification = {}, onDismissAll = {},
         onReplyNotification = { _, _ -> },
-        onApps = {}, onNavigationButton = {}, onPhone = {}, onAssistant = {}, onLaunchApp = {},
+        onApps = {}, onNavigationButton = {}, onPhone = {}, assistantIcon = null, onAssistant = {}, onLaunchApp = {},
     )
 
     @Test fun home_dark() = paparazzi.snapshot { Themed { Home() } }
@@ -67,6 +74,8 @@ class Shots {
     @Test fun home_light() = paparazzi.snapshot { Themed(dark = false) { Home() } }
 
     @Test fun home_navigating() = paparazzi.snapshot { Themed { Home(navigating = true) } }
+
+    @Test fun home_gps_approximate() = paparazzi.snapshot { Themed { Home(gps = GpsStatus.APPROXIMATE_ONLY) } }
 
     @Test fun home_no_permissions() = paparazzi.snapshot { Themed { Home(permissions = false) } }
 

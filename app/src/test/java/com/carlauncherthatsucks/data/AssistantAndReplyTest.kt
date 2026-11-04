@@ -4,7 +4,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
 
-class QuickReplyTest {
+class AssistantAndReplyTest {
 
     @Test
     fun `prima le risposte del telefono, poi quelle dell'app, senza doppioni`() {
@@ -31,5 +31,17 @@ class QuickReplyTest {
         assertEquals("com.example.assistant", assistantPackageFrom("com.example.assistant"))
         assertNull(assistantPackageFrom(""))
         assertNull(assistantPackageFrom(null))
+    }
+
+    @Test
+    fun `scorciatoia vocale di Claude`() {
+        val shortcuts = listOf(
+            ShortcutCandidate("new_chat", "Nuova chat", null),
+            ShortcutCandidate("camera", "Fotocamera", null),
+            ShortcutCandidate("sc_3", "Modalità vocale", null),
+        )
+        assertEquals("sc_3", pickVoiceShortcut(shortcuts)?.id)
+        assertEquals("voice_mode", pickVoiceShortcut(listOf(ShortcutCandidate("voice_mode", null, null)))?.id)
+        assertNull(pickVoiceShortcut(shortcuts.take(2)))
     }
 }

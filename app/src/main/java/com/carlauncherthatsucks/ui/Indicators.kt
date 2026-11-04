@@ -60,6 +60,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.unit.dp
+import com.carlauncherthatsucks.data.GpsStatus
 import com.carlauncherthatsucks.data.SpeedState
 import com.carlauncherthatsucks.data.Weather
 import com.carlauncherthatsucks.data.WeatherKind
@@ -154,7 +155,8 @@ fun WarningLampRow(
 fun StatusStrip(
     weather: Weather?,
     weatherStatus: WeatherStatus,
-    hasGpsFix: Boolean,
+    gpsStatus: GpsStatus,
+    onGpsClick: () -> Unit,
     onWeatherClick: () -> Unit,
 ) {
     val now by produceState(System.currentTimeMillis()) {
@@ -179,11 +181,28 @@ fun StatusStrip(
 
         Spacer(Modifier.weight(1f))
 
-        if (!hasGpsFix) {
-            Lamp()
-            Spacer(Modifier.width(6.dp))
-            Text("GPS", style = MaterialTheme.typography.labelMedium, color = Dash.WarningLamp)
-            Spacer(Modifier.width(16.dp))
+        // Spia GPS: dice perché manca la velocità; se si può rimediare, il tocco porta lì.
+        val gpsLabel = when (gpsStatus) {
+            GpsStatus.APPROXIMATE_ONLY -> "GPS bloccato"
+            GpsStatus.DISABLED -> "GPS spento"
+            GpsStatus.SEARCHING -> "Cerco GPS"
+            GpsStatus.NO_PERMISSION, GpsStatus.FIX -> null
+        }
+        if (gpsLabel != null) {
+            val actionable = gpsStatus != GpsStatus.SEARCHING
+            Row(
+                Modifier
+                    .clip(MaterialTheme.shapes.small)
+                    .clickable(enabled = actionable, onClick = onGpsClick)
+                    .heightIn(min = 48.dp)
+                    .padding(horizontal = 6.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Lamp()
+                Spacer(Modifier.width(6.dp))
+                Text(gpsLabel, style = MaterialTheme.typography.labelMedium, color = Dash.WarningLamp, maxLines = 1)
+            }
+            Spacer(Modifier.width(10.dp))
         }
 
         val (icon, tint) = weatherIcon(weather)
@@ -202,6 +221,8 @@ fun StatusStrip(
                     "${weather.temperatureC.roundToInt()}°",
                     style = MaterialTheme.typography.headlineSmall,
                     color = Dash.Numeral,
+                    maxLines = 1,
+                    softWrap = false,
                 )
             } else {
                 Text(

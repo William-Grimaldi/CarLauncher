@@ -21,6 +21,19 @@ data class SpeedState(
     val accuracyMeters: Float?,
 )
 
+/** Perché la velocità non c'è (o c'è). */
+enum class GpsStatus {
+    /** Nessun permesso di posizione. */
+    NO_PERMISSION,
+    /** Solo posizione approssimativa: il GPS non è utilizzabile. */
+    APPROXIMATE_ONLY,
+    /** Localizzazione/GPS disattivati nelle impostazioni del telefono. */
+    DISABLED,
+    /** GPS acceso ma senza segnale (es. al chiuso). */
+    SEARCHING,
+    FIX,
+}
+
 /**
  * Velocità dal GPS (senza Google Play Services) e ultima posizione nota per il meteo.
  */
@@ -34,14 +47,18 @@ class LocationRepository(private val context: Context) {
     private val _location = MutableStateFlow<Location?>(null)
     val location: StateFlow<Location?> = _location.asStateFlow()
 
+    private val _gpsStatus = MutableStateFlow(GpsStatus.SEARCHING)
+    val gpsStatus: StateFlow<GpsStatus> = _gpsStatus.asStateFlow()
+
     private var lastGpsFix: Location? = null
     private var started = false
 
     private val gpsListener = object : LocationListener {
         override fun onLocationChanged(location: Location) = onGps(location)
-        override fun onProviderEnabled(provider: String) {}
+        override fun onProviderEnabled(provider: String) = refreshStatus()
         override fun onProviderDisabled(provider: String) {
             _speed.value = SpeedState(null, false, null)
+            refreshStatus()
         }
         @Deprecated("Deprecated in Java")
         override fun onStatusChanged(provider: String?, status: Int, extras: Bundle?) {}
@@ -63,8 +80,35 @@ class LocationRepository(private val context: Context) {
             context.checkSelfPermission(android.Manifest.permission.ACCESS_COARSE_LOCATION) ==
             PackageManager.PERMISSION_GRANTED
 
+    fun hasFinePermission(): Boolean =
+        context.checkSelfPermission(android.Manifest.permission.ACCESS_FINE_LOCATION) ==
+            PackageManager.PERMISSION_GRANTED
+
+    private fun gpsEnabled(): Boolean = try {
+        lm.isProviderEnabled(LocationManager.GPS_PROVIDER)
+    } catch (_: Exception) {
+        false
+    }
+
+    fun refreshStatus() {
+        _gpsStatus.value = when {
+            !hasPermission() -> GpsStatus.NO_PERMISSION
+            !hasFinePermission() -> GpsStatus.APPROXIMATE_ONLY
+            !gpsEnabled() -> GpsStatus.DISABLED
+            _speed.value.hasGpsFix -> GpsStatus.FIX
+            else -> GpsStatus.SEARCHING
+        }
+    }
+
+    /** Dopo un cambio di permessi: con la sola posizione approssimativa il GPS non era partito. */
+    fun restart() {
+        stop()
+        start()
+    }
+
     @SuppressLint("MissingPermission")
     fun start() {
+        refreshStatus()
         if (started || !hasPermission()) return
         started = true
         // Posizione iniziale per il meteo, anche se vecchia.
@@ -113,11 +157,14 @@ class LocationRepository(private val context: Context) {
 
     /** Da chiamare periodicamente: se il GPS tace da troppo, la velocità non è più valida. */
     fun checkStale() {
-        val fix = lastGpsFix ?: return
-        val ageMs = (SystemClock.elapsedRealtimeNanos() - fix.elapsedRealtimeNanos) / 1_000_000
-        if (ageMs > STALE_MS && _speed.value.hasGpsFix) {
-            _speed.value = SpeedState(null, false, null)
+        val fix = lastGpsFix
+        if (fix != null) {
+            val ageMs = (SystemClock.elapsedRealtimeNanos() - fix.elapsedRealtimeNanos) / 1_000_000
+            if (ageMs > STALE_MS && _speed.value.hasGpsFix) {
+                _speed.value = SpeedState(null, false, null)
+            }
         }
+        refreshStatus()
     }
 
     private fun onGps(loc: Location) {
@@ -137,6 +184,7 @@ class LocationRepository(private val context: Context) {
             hasGpsFix = true,
             accuracyMeters = if (loc.hasAccuracy()) loc.accuracy else null,
         )
+        _gpsStatus.value = GpsStatus.FIX
     }
 
     companion object {

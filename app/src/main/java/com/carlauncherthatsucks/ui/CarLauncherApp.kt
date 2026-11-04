@@ -38,6 +38,7 @@ import com.carlauncherthatsucks.data.CoMaps
 import com.carlauncherthatsucks.data.NotificationStore
 import com.carlauncherthatsucks.data.Prefs
 import com.carlauncherthatsucks.data.DeviceAssistant
+import com.carlauncherthatsucks.data.GpsStatus
 import com.carlauncherthatsucks.data.sendFromForeground
 import com.carlauncherthatsucks.drive.DriveOverlayService
 
@@ -56,6 +57,7 @@ fun CarLauncherApp(
     val settings by vm.prefs.settings.collectAsStateWithLifecycle()
     val speed by vm.location.speed.collectAsStateWithLifecycle()
     val speedLimit by vm.speedLimit.collectAsStateWithLifecycle()
+    val gpsStatus by vm.location.gpsStatus.collectAsStateWithLifecycle()
     val weather by vm.weather.collectAsStateWithLifecycle()
     val weatherStatus by vm.weatherStatus.collectAsStateWithLifecycle()
     val contacts by vm.contacts.collectAsStateWithLifecycle()
@@ -119,6 +121,13 @@ fun CarLauncherApp(
         HomeScreen(
             speed = speed,
             speedLimit = speedLimit,
+            gpsStatus = gpsStatus,
+            onGpsClick = {
+                when (gpsStatus) {
+                    GpsStatus.DISABLED -> safeStart(context, Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS))
+                    else -> requestLocationPermission()
+                }
+            },
             weather = weather,
             weatherStatus = weatherStatus,
             navigation = navigation,
@@ -159,6 +168,8 @@ fun CarLauncherApp(
                 if (navigation != null) openNavigation() else showSearch = true
             },
             onPhone = { overlay = Overlay.PHONE },
+            // L'elenco app si ricarica a ogni ritorno al launcher: l'icona segue installazioni/rimozioni.
+            assistantIcon = apps.firstOrNull { it.packageName == DeviceAssistant.CLAUDE_PACKAGE }?.icon,
             onAssistant = { DeviceAssistant.launch(context) },
             onLaunchApp = { AppsRepository.launch(context, it) },
         )

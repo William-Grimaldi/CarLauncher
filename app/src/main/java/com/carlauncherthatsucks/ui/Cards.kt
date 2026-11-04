@@ -499,6 +499,8 @@ fun Dock(
     onApps: () -> Unit,
     onNavigation: () -> Unit,
     onPhone: () -> Unit,
+    /** Icona dell'assistente (Claude, se installato); null = microfono. */
+    assistantIcon: android.graphics.Bitmap?,
     onAssistant: () -> Unit,
     onLaunch: (AppInfo) -> Unit,
 ) {
@@ -532,7 +534,11 @@ fun Dock(
                 }
             }
             DockButton(onAssistant) {
-                Icon(Icons.Filled.Mic, "Assistente del telefono", modifier = Modifier.size(26.dp))
+                if (assistantIcon != null) {
+                    Image(assistantIcon.asImageBitmap(), "Claude", modifier = Modifier.size(36.dp))
+                } else {
+                    Icon(Icons.Filled.Mic, "Assistente del telefono", modifier = Modifier.size(26.dp))
+                }
             }
         }
     }

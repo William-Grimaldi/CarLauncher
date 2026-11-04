@@ -123,7 +123,7 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
 
     fun onLocationPermissionResult() {
         refreshPermissions()
-        location.start()
+        location.restart()
         refreshWeatherNow()
     }
 

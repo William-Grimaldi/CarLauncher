@@ -33,6 +33,8 @@
         <package android:name="app.comaps.fdroid" />
         <package android:name="app.comaps.google" />
         <package android:name="app.comaps.debug" />
+        <!-- Modalità vocale di Claude, se installato -->
+        <package android:name="com.anthropic.claude" />
         <!-- Assistente del telefono (come tenere premuto il tasto di accensione) -->
         <intent>
             <action android:name="android.intent.action.ASSIST" />

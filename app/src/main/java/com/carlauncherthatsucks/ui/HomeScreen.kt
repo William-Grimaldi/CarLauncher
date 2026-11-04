@@ -17,6 +17,7 @@ import com.carlauncherthatsucks.data.AppInfo
 import com.carlauncherthatsucks.data.CarNotification
 import com.carlauncherthatsucks.data.MediaState
 import com.carlauncherthatsucks.data.NavigationInfo
+import com.carlauncherthatsucks.data.GpsStatus
 import com.carlauncherthatsucks.data.SpeedState
 import com.carlauncherthatsucks.data.Weather
 import com.carlauncherthatsucks.data.WeatherStatus
@@ -26,6 +27,8 @@ import com.carlauncherthatsucks.data.WeatherStatus
 fun HomeScreen(
     speed: SpeedState,
     speedLimit: Int?,
+    gpsStatus: GpsStatus,
+    onGpsClick: () -> Unit,
     weather: Weather?,
     weatherStatus: WeatherStatus,
     navigation: NavigationInfo?,
@@ -49,6 +52,7 @@ fun HomeScreen(
     onApps: () -> Unit,
     onNavigationButton: () -> Unit,
     onPhone: () -> Unit,
+    assistantIcon: android.graphics.Bitmap?,
     onAssistant: () -> Unit,
     onLaunchApp: (AppInfo) -> Unit,
 ) {
@@ -60,7 +64,8 @@ fun HomeScreen(
         StatusStrip(
             weather = weather,
             weatherStatus = weatherStatus,
-            hasGpsFix = speed.hasGpsFix || !locationPermission,
+            gpsStatus = gpsStatus,
+            onGpsClick = onGpsClick,
             onWeatherClick = onRefreshWeather,
         )
 
@@ -139,6 +144,7 @@ fun HomeScreen(
             onApps = onApps,
             onNavigation = onNavigationButton,
             onPhone = onPhone,
+            assistantIcon = assistantIcon,
             onAssistant = onAssistant,
             onLaunch = onLaunchApp,
         )
