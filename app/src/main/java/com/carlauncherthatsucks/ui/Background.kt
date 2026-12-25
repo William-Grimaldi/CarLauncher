@@ -30,9 +30,9 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -65,8 +65,9 @@ fun darkThemeFor(background: LauncherBackground, systemDark: Boolean): Boolean =
 @Composable
 fun LauncherBackdrop(background: LauncherBackground, content: @Composable BoxScope.() -> Unit) {
     val context = LocalContext.current
-    val picture by produceState<Bitmap?>(null, background) {
-        value = (background as? LauncherBackground.Picture)?.let { BackgroundImage.load(context) }
+    var picture by remember { mutableStateOf<Bitmap?>(null) }
+    LaunchedEffect(background) {
+        picture = (background as? LauncherBackground.Picture)?.let { BackgroundImage.load(context) }
     }
     val base = when (background) {
         is LauncherBackground.Solid -> Color(background.argb)
